@@ -474,12 +474,18 @@
                 </section>
 
                 <section class="bg-white p-6 rounded-lg shadow border-t-4 border-blue-500">
-                    <div class="flex justify-between items-center border-b pb-2 mb-4">
+                    <div class="flex justify-between items-start border-b pb-2 mb-4">
                         <h2 class="text-lg font-bold text-gray-700">Catálogo de Grupos Disponibles (Por Asignar)</h2>
-                        <button ng-click="exportarExcelGrupos()" 
-                                class="bg-green-100 text-green-800 hover:bg-green-200 font-bold py-1 px-4 rounded border border-green-300 text-sm shadow-sm flex items-center gap-2 transition-colors">
-                            <span>📥 Exportar a Excel</span>
-                        </button>
+                        <div class="flex flex-col gap-2">
+                            <button ng-click="exportarExcelGrupos()" 
+                                    class="bg-green-100 text-green-800 hover:bg-green-200 font-bold py-1 px-4 rounded border border-green-300 text-sm shadow-sm flex items-center justify-center gap-2 transition-colors">
+                                <span>📥 Exportar a Excel</span>
+                            </button>
+                            <button ng-click="exportarExcelGruposRH()" 
+                                    class="bg-orange-100 text-orange-800 hover:bg-orange-200 font-bold py-1 px-4 rounded border border-orange-300 text-sm shadow-sm flex items-center justify-center gap-2 transition-colors">
+                                <span>📥 Exportar a Excel (RH)</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex flex-col md:flex-row gap-4 mb-4 bg-gray-50 p-3 rounded border">
@@ -2499,6 +2505,91 @@
                 let wb = XLSX.utils.book_new(); 
                 XLSX.utils.book_append_sheet(wb, ws, "Catálogo 2027A"); 
                 XLSX.writeFile(wb, "Catalogo_Grupos_Estado_2027A.xlsx");
+            };
+
+            $scope.exportarExcelGruposRH = function() {
+                const programasDuplicarRH = [
+                    "LAO", "LDE", "LSC", "LGC", "LBGC", "LPD", "LCDP", "LCPD",
+                    "MDDI", "MTPD", "MALU", "MGCU", "DGCU", "DSAE", "MPDI", "MDEMS", "MGAAV"
+                ];
+
+                let filtrados = $filter('filter')($scope.catalogoGruposOriginal, $scope.filtroGeneral);
+                let crnsAsignados = $scope.asignacionesGlobales.map(a => (a.crn || "").toString().trim());
+
+                let data = [];
+
+                filtrados.forEach(g => {
+                    let gIdStr = (g.id || "").toString().trim();
+                    let crnStr = (g.crn || "").toString().trim();
+                    let peNormalizado = (g.programa_educativo || "").toString().trim().toUpperCase();
+
+                    // Lógica para determinar los días de impartición
+                    let diasArr = [];
+                    if (g.l) diasArr.push("L");
+                    if (g.m) diasArr.push("M");
+                    if (g.i) diasArr.push("I");
+                    if (g.j) diasArr.push("J");
+                    if (g.v) diasArr.push("V");
+                    if (g.s) diasArr.push("S");
+                    let diasFinal = diasArr.join(", ") || "N/A";
+                    let horarioFinal = $scope.formatHoraLimpia(g.hora_inicio) + " - " + $scope.formatHoraLimpia(g.hora_fin);
+
+                    // Búsqueda segura en la tabla de cruce maestro
+                    let cruceItem = (gIdStr !== "" ? $scope.tablaCruceAulas.find(c => (c.id_registro_json || "").toString().trim() === gIdStr) : null)
+                                 || (crnStr !== "" ? $scope.tablaCruceAulas.find(c => (c.crn || "").toString().trim() === crnStr && (c.dias || "").trim() === diasFinal && (c.horario || "").trim() === horarioFinal) : null)
+                                 || (crnStr !== "" ? $scope.tablaCruceAulas.find(c => (c.crn || "").toString().trim() === crnStr) : null);
+                    
+                    let codProf = "-";
+                    let nomProf = "Sin Asignar";
+                    let tipoAsig = "-";
+                    let esPresencial = $scope.esPresencialStr(g);
+                    let valorAula = esPresencial ? "Sin Asignar" : "No aplica";
+                    let valorTipoEspacio = esPresencial ? "-" : "No aplica";
+
+                    if (cruceItem) {
+                        codProf = cruceItem.codigo_profesor || "-";
+                        nomProf = cruceItem.nombre_profesor || "Sin Asignar";
+                        tipoAsig = cruceItem.tipo_asignacion || "-";
+                        esPresencial = cruceItem.es_presencial;
+                        valorAula = esPresencial ? (cruceItem.nomenclatura_aula || "Sin Asignar") : "No aplica";
+                        valorTipoEspacio = esPresencial ? (cruceItem.espacio_aula || "-") : "No aplica";
+                    }
+
+                    let filaExcel = { 
+                        "Semestre": g.semestre, 
+                        "CRN": g.crn, 
+                        "Clave": g.clave, 
+                        "Materia": g.materia, 
+                        "Grupo": g.grupo, 
+                        "Programa Educativo": g.programa_educativo, 
+                        "Carga (Hrs)": g.carga_horaria, 
+                        "Día": diasFinal,
+                        "Horario": horarioFinal, 
+                        "Cupo": g.cupo, 
+                        "Departamento Materia": g.departamento, 
+                        "Estado Actual": crnsAsignados.includes(crnStr) ? "Asignado" : "Sin asignar",
+                        "Código Prof.": codProf,
+                        "Profesor Asignado": nomProf,
+                        "Tipo Asignación": tipoAsig,
+                        "Presencial": esPresencial ? "SÍ" : "NO",
+                        "Aula / Espacio Asignado": valorAula,
+                        "Tipo de Espacio": valorTipoEspacio
+                    };
+
+                    // Insertar registro original
+                    data.push(filaExcel);
+
+                    // Si el programa está en la lista de RH, duplicar inmediatamente debajo
+                    if (programasDuplicarRH.includes(peNormalizado)) {
+                        data.push({ ...filaExcel });
+                    }
+                });
+                
+                if(data.length === 0) { alert("No hay datos para exportar."); return; }
+                let ws = XLSX.utils.json_to_sheet(data); 
+                let wb = XLSX.utils.book_new(); 
+                XLSX.utils.book_append_sheet(wb, ws, "Catálogo RH 2027A"); 
+                XLSX.writeFile(wb, "Catalogo_Grupos_RH_2027A.xlsx");
             };
 
             $scope.exportarExcelProfesores = function() {
