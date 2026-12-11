@@ -50,6 +50,8 @@
             border-right: 1px solid #e5e7eb;
         }
 
+        .tab-btn-active-red { background-color: #dc2626; color: white; border-color: #dc2626; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .tab-btn-active-purple { background-color: #9333ea; color: white; border-color: #9333ea; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .tab-btn-active-yellow { background-color: #eab308; color: white; border-color: #eab308; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .tab-btn-active-cyan { background-color: #0891b2; color: white; border-color: #0891b2; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .tab-btn-active-blue { background-color: #2563eb; color: white; border-color: #2563eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
@@ -92,25 +94,49 @@
                         <p class="text-gray-600">Centro Universitario de Guadalajara</p>
                     </div>
                     
-                    <!-- BOTÓN DE NOTIFICACIONES (PROTOTIPO) -->
+                    <!-- BOTÓN DE NOTIFICACIONES (EN VIVO) -->
                     <div class="relative ml-4 border-l pl-4">
-                        <button ng-click="mostrarNotificaciones = !mostrarNotificaciones" class="relative p-2 text-gray-500 hover:bg-gray-100 hover:text-blue-600 rounded-full transition-colors focus:outline-none">
+                        <button ng-click="mostrarNotificaciones = !mostrarNotificaciones" class="relative p-2 text-gray-500 hover:bg-gray-100 hover:text-blue-600 rounded-full transition-colors focus:outline-none" title="Notificaciones y Alertas">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                             </svg>
-                            <!-- Badge Alerta -->
-                            <span class="absolute top-1 right-1 inline-flex items-center justify-center px-2 py-1 text-[10px] font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full border-2 border-white">3</span>
+                            <!-- Badge dinámico solo si hay pendientes -->
+                            <span ng-show="alertasPendientes.length > 0" class="absolute top-1 right-1 inline-flex items-center justify-center px-2 py-1 text-[10px] font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full border-2 border-white">
+                                {{ alertasPendientes.length }}
+                            </span>
                         </button>
                         
-                        <!-- Pop-up Notificaciones -->
-                        <div ng-show="mostrarNotificaciones" class="absolute left-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-gray-200 z-50 overflow-hidden" ng-cloak>
-                            <div class="bg-blue-50 px-4 py-2 border-b border-blue-100 font-bold text-blue-900 text-sm flex justify-between items-center">
-                                Alertas del Sistema
-                                <span class="bg-blue-600 text-white text-[9px] px-2 py-0.5 rounded-full uppercase">En Desarrollo</span>
+                        <!-- Pop-up Notificaciones Reales -->
+                        <div ng-show="mostrarNotificaciones" class="absolute left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50 overflow-hidden" ng-cloak>
+                            <div class="bg-red-50 px-4 py-2 border-b border-red-100 font-bold text-red-900 text-sm flex justify-between items-center">
+                                <span>Alertas Pendientes</span>
+                                <span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full">{{ alertasPendientes.length }}</span>
                             </div>
-                            <div class="p-5 text-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-blue-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-                                <p class="text-sm text-gray-600 font-medium leading-snug">Próximamente aquí aparecerán las notificaciones y seguimientos por atender de CRNs e incidencias.</p>
+
+                            <div class="max-h-72 overflow-y-auto divide-y divide-gray-100">
+                                <div ng-repeat="al in alertasPendientes | limitTo: 5" class="p-3 hover:bg-gray-50 transition-colors">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <span class="text-[10px] font-bold text-red-700 uppercase leading-tight">{{ al.tipo_alerta }}</span>
+                                        <span class="text-[9px] text-gray-400 whitespace-nowrap">{{ al.fecha_alerta }}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-700 mt-1 leading-snug">{{ al.texto_alerta }}</p>
+                                    <p ng-if="al.comentarios_quien_genera" class="text-[11px] text-indigo-700 italic mt-1">Nota: {{ al.comentarios_quien_genera }}</p>
+                                    <div class="mt-2 flex justify-end">
+                                        <button ng-click="marcarAlertaRevisada(al)" ng-disabled="al._procesando" class="text-[10px] font-bold bg-green-100 hover:bg-green-200 text-green-800 px-2 py-1 rounded border border-green-300">
+                                            ✓ Marcar revisada
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div ng-if="alertasPendientes.length === 0" class="p-5 text-center">
+                                    <p class="text-sm text-gray-500 font-medium">No tienes alertas pendientes por revisar.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 p-2 border-t text-center">
+                                <button ng-click="cambiarVista('alertas'); mostrarNotificaciones = false;" class="text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline">
+                                    Ir al Panel de Alertas →
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -177,6 +203,19 @@
                         ng-class="vistaPrincipal == 'gestion_crns' ? 'tab-btn-active-cyan' : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'" 
                         class="tab-btn">
                     Gestión CRNs
+                </button>
+                <button ng-click="cambiarVista('alertas')" 
+                        ng-class="vistaPrincipal == 'alertas' ? 'tab-btn-active-red' : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'" 
+                        class="tab-btn flex items-center gap-2">
+                    <span>Alertas</span>
+                    <span ng-show="alertasPendientes.length > 0" class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white">
+                        {{ alertasPendientes.length }}
+                    </span>
+                </button>
+                <button ng-click="cambiarVista('estudiantes')" 
+                        ng-class="vistaPrincipal == 'estudiantes' ? 'tab-btn-active-purple' : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'" 
+                        class="tab-btn">
+                    Estudiantes
                 </button>
             </div>
 
@@ -1135,6 +1174,219 @@
                 </div>
             </div>
 
+            <!-- VISTA: PANEL DE ALERTAS POR USUARIO -->
+            <div ng-show="vistaPrincipal == 'alertas'" class="space-y-6">
+                <section class="bg-white p-6 rounded-lg shadow border-t-4 border-red-600">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-3 mb-4 gap-3">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Centro de Alertas Institucionales</h2>
+                            <p class="text-xs text-gray-500">Notificaciones asignadas a tu correo: <span class="font-semibold text-gray-700">{{ correoUsuario }}</span></p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full border border-red-200">
+                                Pendientes: {{ alertasPendientes.length }}
+                            </span>
+                            <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 bg-gray-100 px-3 py-1.5 rounded border cursor-pointer select-none">
+                                <input type="checkbox" ng-model="mostrarAlertasOcultas" class="rounded text-red-600">
+                                <span>Mostrar alertas ocultas</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4 mb-4 bg-red-50 p-3 rounded border border-red-100">
+                        <div class="flex-1">
+                            <label class="text-xs font-semibold text-red-900">Buscar en mis alertas:</label>
+                            <input type="text" ng-model="busquedaAlertas" class="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none bg-white" placeholder="Buscar por ID, tipo, CRN, materia o comentario...">
+                        </div>
+                        <div class="w-full md:w-56">
+                            <label class="text-xs font-semibold text-red-900">Estado de Revisión:</label>
+                            <select ng-model="filtroRevisadoAlerta" class="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none bg-white">
+                                <option value="">Todas</option>
+                                <option value="NO">Pendientes (NO)</option>
+                                <option value="SI">Revisadas (SI)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-lg border bg-white">
+                        <table class="w-full table-auto text-sm text-left">
+                            <thead class="bg-red-100 text-red-900 border-b">
+                                <tr>
+                                    <th class="px-3 py-2 font-semibold w-24">ID / #</th>
+                                    <th class="px-3 py-2 font-semibold">Tipo de Alerta</th>
+                                    <th class="px-3 py-2 font-semibold">Detalle y Comentarios</th>
+                                    <th class="px-3 py-2 font-semibold text-center whitespace-nowrap">Fecha Alerta</th>
+                                    <th class="px-3 py-2 font-semibold text-center">Revisado</th>
+                                    <th class="px-3 py-2 font-semibold text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="al in (alertasFiltradasArray = (misAlertas | filter:filtrarAlertasTabla | filter:busquedaAlertas)) | orderBy:'-consecutivo'" 
+                                    class="border-t hover:bg-red-50 transition-colors"
+                                    ng-class="{'bg-yellow-50': (al.revisado || '').toUpperCase() !== 'SI', 'opacity-60 bg-gray-50': (al.ocultar || '').toUpperCase() === 'OCULTAR'}">
+                                    <td class="px-3 py-3 align-top">
+                                        <div class="font-mono font-bold text-xs text-gray-800">{{ al.id_alerta }}</div>
+                                        <div class="text-[10px] text-gray-500">#{{ al.consecutivo }}</div>
+                                    </td>
+                                    <td class="px-3 py-3 align-top">
+                                        <span class="inline-block bg-red-100 text-red-800 text-[10px] font-bold px-2 py-1 rounded border border-red-200 uppercase">
+                                            {{ al.tipo_alerta }}
+                                        </span>
+                                        <div ng-if="(al.ocultar || '').toUpperCase() === 'OCULTAR'" class="mt-1">
+                                            <span class="bg-gray-200 text-gray-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">OCULTA</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-3 align-top max-w-md">
+                                        <p class="text-xs text-gray-800 leading-relaxed">{{ al.texto_alerta }}</p>
+                                        <p ng-if="al.comentarios_quien_genera" class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 rounded p-2 mt-1.5">
+                                            <strong>Comentario:</strong> {{ al.comentarios_quien_genera }}
+                                        </p>
+                                    </td>
+                                    <td class="px-3 py-3 align-top text-center text-xs text-gray-600 whitespace-nowrap font-mono">
+                                        {{ al.fecha_alerta }}
+                                    </td>
+                                    <td class="px-3 py-3 align-top text-center whitespace-nowrap">
+                                        <span ng-if="(al.revisado || '').toUpperCase() === 'SI'" class="bg-green-100 text-green-800 border border-green-300 px-2 py-0.5 rounded text-[10px] font-bold">SI</span>
+                                        <span ng-if="(al.revisado || '').toUpperCase() !== 'SI'" class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-bold">NO</span>
+                                        <div ng-if="al.fecha_revisado" class="text-[9px] text-gray-400 font-mono mt-1">{{ al.fecha_revisado }}</div>
+                                    </td>
+                                    <td class="px-3 py-3 align-top text-center whitespace-nowrap">
+                                        <div class="flex flex-col gap-1.5 items-center">
+                                            <button ng-if="(al.revisado || '').toUpperCase() !== 'SI'" 
+                                                    ng-click="marcarAlertaRevisada(al)" 
+                                                    ng-disabled="al._procesando"
+                                                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-1 px-2.5 rounded text-[10px] shadow w-full disabled:opacity-50">
+                                                ✓ Marcar Revisado
+                                            </button>
+                                            <button ng-if="(al.ocultar || '').toUpperCase() !== 'OCULTAR'" 
+                                                    ng-click="toggleOcultarAlerta(al, 'OCULTAR')" 
+                                                    ng-disabled="al._procesando"
+                                                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-2.5 rounded text-[10px] w-full disabled:opacity-50">
+                                                Ocultar
+                                            </button>
+                                            <button ng-if="(al.ocultar || '').toUpperCase() === 'OCULTAR'" 
+                                                    ng-click="toggleOcultarAlerta(al, 'MOSTRAR')" 
+                                                    ng-disabled="al._procesando"
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-2.5 rounded text-[10px] w-full disabled:opacity-50">
+                                                Mostrar
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr ng-if="alertasFiltradasArray.length === 0">
+                                    <td colspan="6" class="px-3 py-8 text-center text-gray-500 italic">No hay alertas registradas que coincidan con los filtros actuales.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VISTA: ESTUDIANTES (PROPUESTA DE HORARIOS DE COORDINADORES DE CARRERA) -->
+            <div ng-show="vistaPrincipal == 'estudiantes'" class="space-y-6">
+                <section class="bg-white p-6 rounded-lg shadow border-t-4 border-purple-600">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-3 mb-4 gap-3">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Estudiantes — Propuesta de Horarios</h2>
+                            <p class="text-xs text-purple-800 font-semibold mt-1">
+                                * Los CRNs mostrados en el bloque (CRN 1 a CRN 10) corresponden exclusivamente a la propuesta elaborada por los Coordinadores de Carrera (previo a SIIAU).
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full border border-purple-200">
+                                Total: {{ estudiantesBD.length }} registros
+                            </span>
+                            <button ng-click="cargarEstudiantes(true)" ng-disabled="cargandoEstudiantes" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-1.5 px-4 rounded text-xs shadow transition-colors disabled:opacity-50">
+                                🔄 Actualizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div ng-show="cargandoEstudiantes" class="bg-purple-50 border border-purple-200 text-purple-800 rounded-lg p-6 flex items-center justify-center gap-3 mb-4">
+                        <div class="loader"></div>
+                        <span class="font-bold">Cargando padrón de estudiantes...</span>
+                    </div>
+
+                    <div ng-show="!cargandoEstudiantes">
+                        <div class="flex flex-col md:flex-row gap-4 mb-4 bg-purple-50 p-3 rounded border border-purple-100">
+                            <div class="flex-1">
+                                <label class="text-xs font-semibold text-purple-900">Búsqueda rápida (Código, Nombre o CRN):</label>
+                                <input type="text" ng-model="busquedaEstudiantes" ng-change="paginaEstudiantes = 1" class="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-purple-400 focus:outline-none bg-white uppercase" placeholder="Buscar por código, alumno o CRN...">
+                            </div>
+                            <div class="w-full md:w-56">
+                                <label class="text-xs font-semibold text-purple-900">Filtrar por Carrera:</label>
+                                <select ng-model="filtroEstudiantes.carrera" ng-change="paginaEstudiantes = 1" class="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-purple-400 focus:outline-none bg-white">
+                                    <option value="">Todas las Carreras</option>
+                                    <option ng-repeat="car in listaCarrerasEstudiantes" value="{{car}}">{{car}}</option>
+                                </select>
+                            </div>
+                            <div class="w-full md:w-44">
+                                <label class="text-xs font-semibold text-purple-900">Ciclo de Ingreso:</label>
+                                <select ng-model="filtroEstudiantes.ciclo_ingreso" ng-change="paginaEstudiantes = 1" class="w-full border rounded p-2 text-sm focus:ring-2 focus:ring-purple-400 focus:outline-none bg-white">
+                                    <option value="">Todos</option>
+                                    <option ng-repeat="cic in listaCiclosEstudiantes" value="{{cic}}">{{cic}}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-lg border bg-white">
+                            <table class="w-full table-auto text-sm text-left whitespace-nowrap">
+                                <thead class="border-b">
+                                    <tr class="bg-purple-100 text-purple-950">
+                                        <th rowspan="2" class="px-3 py-2 font-semibold border-r border-purple-200">Código</th>
+                                        <th rowspan="2" class="px-3 py-2 font-semibold border-r border-purple-200">Nombre</th>
+                                        <th rowspan="2" class="px-3 py-2 font-semibold text-center border-r border-purple-200">Carrera</th>
+                                        <th rowspan="2" class="px-3 py-2 font-semibold text-center border-r border-purple-200">Ciclo Ingreso</th>
+                                        <th colspan="10" class="px-3 py-1.5 font-bold text-center bg-purple-200 text-purple-950 text-xs uppercase tracking-wide">
+                                            CRNs a Propuesta de los Coordinadores de Carrera
+                                        </th>
+                                    </tr>
+                                    <tr class="bg-purple-50 text-purple-900 text-xs">
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 1</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 2</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 3</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 4</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 5</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 6</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 7</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 8</th>
+                                        <th class="px-2 py-1.5 text-center border-r border-purple-100">CRN 9</th>
+                                        <th class="px-2 py-1.5 text-center">CRN 10</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="est in (estudiantesFiltradosArray = (estudiantesBD | filter:filtroEstudiantes | filter:busquedaEstudiantes)) | limitTo: estudiantesPorPagina : (paginaEstudiantes - 1) * estudiantesPorPagina" class="border-t odd:bg-white even:bg-gray-50 hover:bg-purple-50">
+                                        <td class="px-3 py-2 font-mono font-bold text-gray-800">{{ est.codigo }}</td>
+                                        <td class="px-3 py-2 font-semibold text-gray-800">{{ est.nombre }}</td>
+                                        <td class="px-3 py-2 text-center font-bold text-purple-700">{{ est.carrera || '-' }}</td>
+                                        <td class="px-3 py-2 text-center font-mono text-gray-600">{{ est.ciclo_ingreso || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn1 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn2 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn3 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn4 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn5 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn6 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn7 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn8 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn9 || '-' }}</td>
+                                        <td class="px-2 py-2 text-center font-mono text-xs">{{ est.carrera_crn10 || '-' }}</td>
+                                    </tr>
+                                    <tr ng-if="estudiantesFiltradosArray.length === 0">
+                                        <td colspan="14" class="px-3 py-8 text-center text-gray-500 italic">No hay estudiantes registrados o que coincidan con la búsqueda.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4 bg-gray-50 p-2 rounded border" ng-if="estudiantesFiltradosArray.length > 0">
+                            <button ng-click="paginaAnteriorEst()" ng-disabled="paginaEstudiantes == 1" class="px-4 py-2 bg-white border rounded text-gray-600 font-semibold disabled:opacity-50 hover:bg-gray-100">« Anterior</button>
+                            <span class="font-semibold text-gray-600 text-sm">Página {{paginaEstudiantes}} de {{ getPaginasEst(estudiantesFiltradosArray) }}</span>
+                            <button ng-click="paginaSiguienteEst(estudiantesFiltradosArray)" ng-disabled="paginaEstudiantes >= getPaginasEst(estudiantesFiltradosArray)" class="px-4 py-2 bg-white border rounded text-gray-600 font-semibold disabled:opacity-50 hover:bg-gray-100">Siguiente »</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
         </div>
         
         <!-- MODAL: DESGLOSE DE CARGA HORARIA -->
@@ -1466,10 +1718,30 @@
             $scope.paginaActualProf = 1; 
             $scope.profesoresPorPagina = 15; 
 
+            // --- ESTADOS ALERTAS ---
+            $scope.alertasBD = [];
+            $scope.tipoAlertasBD = [];
+            $scope.misAlertas = [];
+            $scope.alertasPendientes = [];
+            $scope.busquedaAlertas = "";
+            $scope.filtroRevisadoAlerta = "";
+            $scope.mostrarAlertasOcultas = false;
+
+            // --- ESTADOS ESTUDIANTES (LAZY LOADING) ---
+            $scope.estudiantesBD = [];
+            $scope.estudiantesCargados = false;
+            $scope.cargandoEstudiantes = false;
+            $scope.busquedaEstudiantes = "";
+            $scope.filtroEstudiantes = { carrera: "", ciclo_ingreso: "" };
+            $scope.listaCarrerasEstudiantes = [];
+            $scope.listaCiclosEstudiantes = [];
+            $scope.paginaEstudiantes = 1;
+            $scope.estudiantesPorPagina = 25;
+
             // --- INSTANCIAS DE GRÁFICAS ---
             let chartAulas, chartMaterias, chartProfes, chartProgramas, chartDepartamentos;
 
-            const BOVEDA_URL = "https://script.google.com/macros/s/AKfycbwGXhbSBc-ilzhfx9lycH3rn9HesBE2GptkKm8TpFJlvdf2WfMNA2v2kvFSAokdAoLR-w/exec";
+            const BOVEDA_URL = "https://script.google.com/macros/s/AKfycbw0kikuL0_9e5iDd50g8bbrFxwRGvEPscCDmPg2cD4bB3ijpO3pxudfbMEKGBzdGwKwfw/exec";
 
             window.onload = function () {
                 let cacheBuster = "&t=" + new Date().getTime();
@@ -1640,6 +1912,7 @@
             $scope.cambiarVista = function(vista) {
                 $scope.vistaPrincipal = vista;
                 if (vista === 'estadisticas') { $timeout($scope.generarEstadisticas, 150); }
+                if (vista === 'estudiantes' && !$scope.estudiantesCargados) { $scope.cargarEstudiantes(false); }
             };
 
             // ======================================================================
@@ -1703,6 +1976,11 @@
                     // NUEVOS ARREGLOS PARA GESTIÓN CRNS
                     $scope.catalogoMateriasGeneral = resBackend.catalogo_materias_general || [];
                     $scope.gestionCrnsGlobales = resBackend.gestion_crns || [];
+
+                    // ALERTAS Y CATÁLOGO DE TIPOS DE ALERTA
+                    $scope.alertasBD = resBackend.alertas || [];
+                    $scope.tipoAlertasBD = resBackend.tipo_alertas || [];
+                    $scope.actualizarMisAlertas();
                     
                     // 2. Mapeo estructural: Convertimos la tabla "Materias" al formato frontend
                     $scope.catalogoGruposOriginal = resBackend.materias.map(m => ({
@@ -2063,15 +2341,22 @@
                 if(!$scope.inputAulaAsignar) return;
                 let aulaInfo = $scope.listaAulas.find(a => a.nomenclatura === $scope.inputAulaAsignar);
                 let payload = {
-                    accion: 'ASIGNAR_AULA', usuario: $scope.correoUsuario,
+                    accion: 'ASIGNAR_AULA',
+                    usuario: $scope.correoUsuario,
                     registro: { 
-                        id_materia: $scope.selectedMateriaAula.id_registro_json, // <-- CAMBIO CLAVE AQUÍ
+                        id_materia: $scope.selectedMateriaAula.id_registro_json,
                         crn: $scope.selectedMateriaAula.crn, 
                         materia: $scope.selectedMateriaAula.materia, 
                         nomenclatura_aula: $scope.inputAulaAsignar, 
                         espacio: aulaInfo.espacio, 
                         dias: $scope.selectedMateriaAula.dias, 
                         horario: $scope.selectedMateriaAula.horario 
+                    },
+                    alerta_cupo: {
+                        generar: $scope.alertaCupoModal.activa,
+                        cupo_aula: $scope.alertaCupoModal.cupoAula,
+                        cupo_maximo: $scope.selectedMateriaAula.cupo_maximo,
+                        comentario: $scope.alertaCupoModal.comentario || ""
                     }
                 };
 
@@ -2079,7 +2364,11 @@
                 $http.post($scope.config.API_URL, JSON.stringify(payload), { headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
                     .then(function(res) {
                         $scope.guardandoAula = false;
-                        if(res.data.status === 'success') { alert("✅ Aula vinculada."); $scope.mostrarModalAula = false; $scope.sincronizarSistema(); } 
+                        if(res.data.status === 'success') { 
+                            alert("✅ " + res.data.message); 
+                            $scope.mostrarModalAula = false; 
+                            $scope.sincronizarSistema(); 
+                        } 
                         else if(res.data.status === 'error_empalme') { alert("❌ EMPALME: " + res.data.message); } 
                         else { alert("Error: " + res.data.message); }
                     }).catch(function(err) { $scope.guardandoAula = false; alert("Fallo de red."); });
@@ -2940,6 +3229,121 @@
                 XLSX.utils.book_append_sheet(wb, ws, "Gestión de CRNs"); 
                 XLSX.writeFile(wb, "Reporte_Gestion_CRNs_2027A.xlsx");
             };
+
+            // ======================================================================
+            // 11. MÓDULO DE ALERTAS INSTITUCIONALES
+            // ======================================================================
+            $scope.actualizarMisAlertas = function() {
+                if (!$scope.alertasBD || !$scope.correoUsuario) {
+                    $scope.misAlertas = [];
+                    $scope.alertasPendientes = [];
+                    return;
+                }
+                let miCorreo = $scope.correoUsuario.toString().trim().toLowerCase();
+                $scope.misAlertas = $scope.alertasBD.filter(a => {
+                    let notif = (a.notificados || "").toString().trim().toLowerCase();
+                    return notif === miCorreo;
+                });
+                $scope.alertasPendientes = $scope.misAlertas.filter(a => {
+                    let rev = (a.revisado || "").toString().trim().toUpperCase();
+                    let ocu = (a.ocultar || "").toString().trim().toUpperCase();
+                    return rev !== 'SI' && ocu !== 'OCULTAR';
+                });
+            };
+
+            $scope.filtrarAlertasTabla = function(al) {
+                let ocu = (al.ocultar || "").toString().trim().toUpperCase();
+                if (!$scope.mostrarAlertasOcultas && ocu === 'OCULTAR') return false;
+
+                if ($scope.filtroRevisadoAlerta) {
+                    let rev = (al.revisado || "NO").toString().trim().toUpperCase();
+                    if ($scope.filtroRevisadoAlerta === 'SI' && rev !== 'SI') return false;
+                    if ($scope.filtroRevisadoAlerta === 'NO' && rev === 'SI') return false;
+                }
+                return true;
+            };
+
+            $scope.marcarAlertaRevisada = function(al) {
+                if (al._procesando) return;
+                al._procesando = true;
+                let payload = {
+                    accion: 'MARCAR_ALERTA_REVISADA',
+                    usuario: $scope.correoUsuario,
+                    consecutivo: al.consecutivo,
+                    id_alerta: al.id_alerta
+                };
+                $http.post($scope.config.API_URL, JSON.stringify(payload), { headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+                    .then(function(res) {
+                        al._procesando = false;
+                        if (res.data && res.data.status === 'success') {
+                            al.revisado = 'SI';
+                            al.fecha_revisado = res.data.fecha_revisado || '';
+                            $scope.actualizarMisAlertas();
+                        } else {
+                            alert("❌ Error: " + (res.data ? res.data.message : "No se pudo actualizar la alerta."));
+                        }
+                    }).catch(function() {
+                        al._procesando = false;
+                        alert("❌ Fallo de red al actualizar la alerta.");
+                    });
+            };
+
+            $scope.toggleOcultarAlerta = function(al, nuevoEstado) {
+                if (al._procesando) return;
+                al._procesando = true;
+                let payload = {
+                    accion: 'TOGGLE_OCULTAR_ALERTA',
+                    usuario: $scope.correoUsuario,
+                    consecutivo: al.consecutivo,
+                    id_alerta: al.id_alerta,
+                    estado_ocultar: nuevoEstado
+                };
+                $http.post($scope.config.API_URL, JSON.stringify(payload), { headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+                    .then(function(res) {
+                        al._procesando = false;
+                        if (res.data && res.data.status === 'success') {
+                            al.ocultar = nuevoEstado;
+                            $scope.actualizarMisAlertas();
+                        } else {
+                            alert("❌ Error: " + (res.data ? res.data.message : "No se pudo actualizar la visibilidad."));
+                        }
+                    }).catch(function() {
+                        al._procesando = false;
+                        alert("❌ Fallo de red al actualizar la alerta.");
+                    });
+            };
+
+            // ======================================================================
+            // 12. MÓDULO DE ESTUDIANTES (CARGA BAJO DEMANDA)
+            // ======================================================================
+            $scope.cargarEstudiantes = function(forzar) {
+                if (!$scope.config.API_URL) return;
+                if ($scope.estudiantesCargados && !forzar) return;
+
+                $scope.cargandoEstudiantes = true;
+                let sep = $scope.config.API_URL.includes('?') ? '&' : '?';
+                $http.get($scope.config.API_URL + sep + "modulo=estudiantes&t=" + new Date().getTime())
+                    .then(function(res) {
+                        $scope.cargandoEstudiantes = false;
+                        if (res.data && res.data.status === 'success') {
+                            $scope.estudiantesBD = res.data.estudiantes || [];
+                            $scope.estudiantesCargados = true;
+                            $scope.paginaEstudiantes = 1;
+                            $scope.listaCarrerasEstudiantes = [...new Set($scope.estudiantesBD.map(e => e.carrera).filter(c => c))].sort();
+                            $scope.listaCiclosEstudiantes = [...new Set($scope.estudiantesBD.map(e => e.ciclo_ingreso).filter(c => c))].sort();
+                        } else {
+                            alert("❌ Error al cargar estudiantes: " + (res.data ? res.data.message : "Respuesta inválida."));
+                        }
+                    }).catch(function(err) {
+                        $scope.cargandoEstudiantes = false;
+                        console.error("Error cargando estudiantes:", err);
+                        alert("❌ Error de red al consultar la hoja Estudiantes.");
+                    });
+            };
+
+            $scope.getPaginasEst = function(arr) { if (!arr || arr.length === 0) return 1; return Math.ceil(arr.length / $scope.estudiantesPorPagina) || 1; };
+            $scope.paginaAnteriorEst = function() { if ($scope.paginaEstudiantes > 1) $scope.paginaEstudiantes--; };
+            $scope.paginaSiguienteEst = function(arr) { if ($scope.paginaEstudiantes < $scope.getPaginasEst(arr)) { $scope.paginaEstudiantes++; } };
 
         });
     </script>
