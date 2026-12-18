@@ -715,18 +715,21 @@
                         </button>
                     </div>
 
-                    <div class="flex space-x-2 border-b-2 border-gray-100 mb-6">
-                        <button ng-click="tabAulas = 'gestion'" ng-class="tabAulas == 'gestion' ? 'bg-orange-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm">
+                    <div class="flex space-x-2 border-b-2 border-gray-100 mb-6 overflow-x-auto">
+                        <button ng-click="tabAulas = 'gestion'" ng-class="tabAulas == 'gestion' ? 'bg-orange-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm whitespace-nowrap">
                             ✓ Gestión de Espacios
                         </button>
-                        <button ng-click="tabAulas = 'reporte'" ng-class="tabAulas == 'reporte' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm">
+                        <button ng-click="tabAulas = 'reporte'" ng-class="tabAulas == 'reporte' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm whitespace-nowrap">
                             📊 Reporte Tabular
                         </button>
-                        <button ng-click="tabAulas = 'matriz'" ng-class="tabAulas == 'matriz' ? 'bg-green-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm">
+                        <button ng-click="tabAulas = 'matriz'" ng-class="tabAulas == 'matriz' ? 'bg-green-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm whitespace-nowrap">
                             📅 Matriz de Disponibilidad
                         </button>
                         <button ng-click="tabAulas = 'espacios'" ng-class="tabAulas == 'espacios' ? 'bg-amber-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm whitespace-nowrap">
                             🏫 Espacios
+                        </button>
+                        <button ng-click="abrirAnaliticaAulas()" ng-class="tabAulas == 'analitica' ? 'bg-rose-600 text-white font-bold shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="px-5 py-2 rounded-t-lg transition-colors text-sm whitespace-nowrap">
+                            🔥 Análisis y Mapa de Calor
                         </button>
                     </div>
 
@@ -939,6 +942,127 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <div ng-show="tabAulas == 'analitica'" class="space-y-8">
+                        
+                        <!-- TABLA 1: ESPACIOS ASIGNADOS POR TIPO DE ESPACIO Y DÍAS -->
+                        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-rose-50 px-4 py-3 border-b border-rose-100 flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold text-rose-900 text-sm uppercase">1. Espacios Asignados por Tipo de Espacio y Día</h3>
+                                    <p class="text-[11px] text-rose-700">Cantidad de bloques-espacio ocupados activamente por categoría.</p>
+                                </div>
+                                <span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                    Total: {{ analiticaAulas.totalesPorTipo.total }} asignaciones
+                                </span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full table-auto text-sm text-center whitespace-nowrap">
+                                    <thead class="bg-gray-100 text-gray-700 border-b">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left font-bold">Tipo de Espacio</th>
+                                            <th class="px-3 py-2 font-semibold">Lunes (L)</th>
+                                            <th class="px-3 py-2 font-semibold">Martes (M)</th>
+                                            <th class="px-3 py-2 font-semibold">Miércoles (I)</th>
+                                            <th class="px-3 py-2 font-semibold">Jueves (J)</th>
+                                            <th class="px-3 py-2 font-semibold">Viernes (V)</th>
+                                            <th class="px-3 py-2 font-semibold">Sábado (S)</th>
+                                            <th class="px-4 py-2 font-bold bg-rose-50 text-rose-900">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="row in analiticaAulas.porTipoDia" class="border-t odd:bg-white even:bg-gray-50 hover:bg-rose-50">
+                                            <td class="px-4 py-2 text-left font-bold text-gray-800 uppercase text-xs">{{ row.tipo }}</td>
+                                            <td class="px-3 py-2 font-mono" ng-repeat="d in diasMatriz">{{ row.dias[d] || 0 }}</td>
+                                            <td class="px-4 py-2 font-mono font-black text-rose-800 bg-rose-50">{{ row.total }}</td>
+                                        </tr>
+                                        <tr class="border-t-2 border-gray-300 bg-gray-100 font-black text-gray-900">
+                                            <td class="px-4 py-2 text-left uppercase text-xs">TOTAL GENERAL</td>
+                                            <td class="px-3 py-2 font-mono" ng-repeat="d in diasMatriz">{{ analiticaAulas.totalesPorTipo.dias[d] || 0 }}</td>
+                                            <td class="px-4 py-2 font-mono text-rose-900 bg-rose-100">{{ analiticaAulas.totalesPorTipo.total }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TABLA 2: ESPACIOS ASIGNADOS POR HORARIO Y DÍAS -->
+                        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-indigo-50 px-4 py-3 border-b border-indigo-100 flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold text-indigo-900 text-sm uppercase">2. Espacios Asignados por Horario y Día</h3>
+                                    <p class="text-[11px] text-indigo-700">Distribución de ocupación simultánea por franja horaria de 2 horas.</p>
+                                </div>
+                                <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                    Catálogo: {{ listaAulas.length }} espacios
+                                </span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full table-auto text-sm text-center whitespace-nowrap">
+                                    <thead class="bg-gray-100 text-gray-700 border-b">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left font-bold">Horario</th>
+                                            <th class="px-3 py-2 font-semibold">Lunes (L)</th>
+                                            <th class="px-3 py-2 font-semibold">Martes (M)</th>
+                                            <th class="px-3 py-2 font-semibold">Miércoles (I)</th>
+                                            <th class="px-3 py-2 font-semibold">Jueves (J)</th>
+                                            <th class="px-3 py-2 font-semibold">Viernes (V)</th>
+                                            <th class="px-3 py-2 font-semibold">Sábado (S)</th>
+                                            <th class="px-4 py-2 font-bold bg-indigo-50 text-indigo-900">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="row in analiticaAulas.porHorarioDia" class="border-t odd:bg-white even:bg-gray-50 hover:bg-indigo-50">
+                                            <td class="px-4 py-2 text-left font-mono font-bold text-gray-800">{{ row.horario }}</td>
+                                            <td class="px-3 py-2 font-mono" ng-repeat="d in diasMatriz">
+                                                <span class="px-2 py-0.5 rounded font-bold text-xs"
+                                                      ng-class="{'bg-red-100 text-red-800': row.dias[d] >= 40, 'bg-amber-100 text-amber-800': row.dias[d] >= 30 && row.dias[d] < 40, 'bg-green-50 text-green-800': row.dias[d] > 0 && row.dias[d] < 30, 'text-gray-400 font-normal': !row.dias[d]}">
+                                                    {{ row.dias[d] || 0 }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-2 font-mono font-black text-indigo-900 bg-indigo-50">{{ row.total }}</td>
+                                        </tr>
+                                        <tr class="border-t-2 border-gray-300 bg-gray-100 font-black text-gray-900">
+                                            <td class="px-4 py-2 text-left uppercase text-xs">TOTAL GENERAL</td>
+                                            <td class="px-3 py-2 font-mono" ng-repeat="d in diasMatriz">{{ analiticaAulas.totalesPorHorario.dias[d] || 0 }}</td>
+                                            <td class="px-4 py-2 font-mono text-indigo-900 bg-indigo-100">{{ analiticaAulas.totalesPorHorario.total }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL 3: MAPA DE CALOR DINÁMICO (DÍAS × AULAS) -->
+                        <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-orange-50 px-4 py-3 border-b border-orange-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                                <div>
+                                    <h3 class="font-bold text-orange-900 text-sm uppercase">3. Mapa de Calor Dinámico — Intensidad de Asignaciones por Días y Aulas</h3>
+                                    <p class="text-[11px] text-orange-800">Cada celda indica cuántos bloques horarios (de 0 a 7) tiene asignados ese espacio durante el día.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select ng-model="filtroMapaCalor.modulo" ng-change="dibujarMapaCalorAulas()" class="border border-orange-300 rounded px-2 py-1 text-xs font-semibold bg-white text-gray-700">
+                                        <option value="">Todos los Módulos</option>
+                                        <option ng-repeat="mod in analiticaAulas.modulosUnicos" value="{{mod}}">Módulo {{mod}}</option>
+                                    </select>
+                                    <select ng-model="filtroMapaCalor.tipo" ng-change="dibujarMapaCalorAulas()" class="border border-orange-300 rounded px-2 py-1 text-xs font-semibold bg-white text-gray-700">
+                                        <option value="">Todos los Tipos</option>
+                                        <option ng-repeat="tp in analiticaAulas.tiposUnicos" value="{{tp}}">{{tp}}</option>
+                                    </select>
+                                    <button ng-click="descargarMapaCalorPNG()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-1.5 px-3 rounded text-xs shadow flex items-center gap-1 transition-colors">
+                                        <span>🖼️ Descargar PNG</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 overflow-x-auto bg-gray-50 flex flex-col items-center">
+                                <canvas id="canvasMapaCalorAulas" class="bg-white rounded border border-gray-200 shadow-sm max-w-full"></canvas>
+                                <p class="text-[11px] text-gray-500 mt-3 italic">
+                                    * Escala de intensidad: 0 (Libre) → 1-2 (Baja) → 3-4 (Media) → 5-6 (Alta) → 7 (Saturación 100%).
+                                </p>
+                            </div>
+                        </div>
+
                     </div>
 
                 </section>
@@ -1182,7 +1306,7 @@
                             <h2 class="text-xl font-bold text-gray-800">Centro de Alertas Institucionales</h2>
                             <p class="text-xs text-gray-500">Notificaciones asignadas a tu correo: <span class="font-semibold text-gray-700">{{ correoUsuario }}</span></p>
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full border border-red-200">
                                 Pendientes: {{ alertasPendientes.length }}
                             </span>
@@ -1190,6 +1314,11 @@
                                 <input type="checkbox" ng-model="mostrarAlertasOcultas" class="rounded text-red-600">
                                 <span>Mostrar alertas ocultas</span>
                             </label>
+                            <button ng-if="puedeDescargarAlertas()"
+                                    ng-click="exportarExcelAlertas()"
+                                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-1.5 px-4 rounded text-xs shadow flex items-center gap-2 transition-colors">
+                                <span>📥 Descargar Alertas (Excel)</span>
+                            </button>
                         </div>
                     </div>
 
@@ -1691,6 +1820,8 @@
             $scope.busquedaDescargasTexto = "";
 
             // --- ESTADOS AULAS ---
+            $scope.analiticaAulas = { porTipoDia: [], totalesPorTipo: { dias: {}, total: 0 }, porHorarioDia: [], totalesPorHorario: { dias: {}, total: 0 }, modulosUnicos: [], tiposUnicos: [] };
+            $scope.filtroMapaCalor = { modulo: "", tipo: "" };
             $scope.busquedaEspacios = "";
             $scope.alertaCupoModal = { activa: false, cupoAula: 0, permiteComentario: true, comentario: "" };
             $scope.tabAulas = 'gestion';
@@ -1913,6 +2044,7 @@
                 $scope.vistaPrincipal = vista;
                 if (vista === 'estadisticas') { $timeout($scope.generarEstadisticas, 150); }
                 if (vista === 'estudiantes' && !$scope.estudiantesCargados) { $scope.cargarEstudiantes(false); }
+                if (vista === 'aulas' && $scope.tabAulas === 'analitica') { $timeout($scope.generarAnaliticaAulas, 150); }
             };
 
             // ======================================================================
@@ -2251,6 +2383,7 @@
                 $scope.totalPresenciales = $scope.tablaCruceAulas.filter(x => x.es_presencial).length;
                 $scope.materiasConAula = $scope.tablaCruceAulas.filter(x => x.nomenclatura_aula).length;
                 $scope.generarMatriz();
+                $scope.generarAnaliticaAulas();
             };
 
             // ======================================================================
@@ -2997,8 +3130,7 @@
             $scope.exportarReporteAulas = function() {
                 let filtrados = $filter('filter')($scope.tablaCruceAulas, $scope.busquedaReporteTabular);
                 
-                let data = filtrados.map(i => {
-                    // Evaluamos si es presencial para determinar qué texto mostrar en las columnas de espacio
+                let dataAsignados = filtrados.map(i => {
                     let valorAula = i.es_presencial ? (i.nomenclatura_aula || "Sin Asignar") : "No aplica";
                     let valorTipoEspacio = i.es_presencial ? (i.espacio_aula || "-") : "No aplica";
 
@@ -3013,18 +3145,72 @@
                         "Código Prof.": i.codigo_profesor || "-", 
                         "Profesor Asignado": i.nombre_profesor || "Sin Asignar", 
                         "Tipo Asignación": i.tipo_asignacion || "-", 
-                        "Presencial": i.es_presencial ? "SÍ" : "NO", // Reubicado justo antes del Aula
+                        "Presencial": i.es_presencial ? "SÍ" : "NO",
                         "Aula / Espacio Asignado": valorAula,
                         "Tipo de Espacio": valorTipoEspacio 
                     };
                 });
                 
-                if(data.length === 0) { alert("No hay datos para exportar."); return; }
+                if(dataAsignados.length === 0) { alert("No hay datos para exportar."); return; }
+
+                // --- HOJA 2: ESPACIOS DISPONIBLES (LIBRES POR DÍA Y HORARIO) ---
+                const nombresDias = { 'L': 'Lunes', 'M': 'Martes', 'I': 'Miércoles', 'J': 'Jueves', 'V': 'Viernes', 'S': 'Sábado' };
+                let dataDisponibles = [];
+
+                // Índice de bloques ocupados usando aulasAsignadasServer (100% fiel a asignacion_aulas)
+                let asignacionesActivas = ($scope.aulasAsignadasServer || []).map(aa => {
+                    let partes = (aa.horario || "").toString().split(' - ');
+                    return {
+                        aula: (aa.aula || "").toString().trim().toUpperCase(),
+                        dias: (aa.dias || "").toString().toUpperCase().replace(/ /g, '').split(',').filter(d => d),
+                        ini: partes.length === 2 ? $scope.horaAMinutosStr(partes[0]) : 0,
+                        fin: partes.length === 2 ? $scope.horaAMinutosStr(partes[1]) : 0
+                    };
+                });
+
+                let aulasOrdenadas = ($scope.listaAulas || []).slice().sort((a, b) =>
+                    (a.nomenclatura || "").toString().localeCompare((b.nomenclatura || "").toString())
+                );
+
+                $scope.diasMatriz.forEach(diaCode => {
+                    $scope.horariosMatriz.forEach(horarioBloque => {
+                        let [bIni, bFin] = horarioBloque.split(' - ').map(h => $scope.horaAMinutosStr(h));
+
+                        aulasOrdenadas.forEach(aula => {
+                            let nomNorm = (aula.nomenclatura || "").toString().trim().toUpperCase();
+                            if (!nomNorm) return;
+
+                            let estaOcupada = asignacionesActivas.some(oc =>
+                                oc.aula === nomNorm &&
+                                oc.dias.includes(diaCode) &&
+                                oc.ini < bFin &&
+                                oc.fin > bIni
+                            );
+
+                            if (!estaOcupada) {
+                                dataDisponibles.push({
+                                    "Clave Día": diaCode,
+                                    "Día": nombresDias[diaCode] || diaCode,
+                                    "Horario Disponible": horarioBloque,
+                                    "Módulo": nomNorm.split(' ')[0] || "-",
+                                    "Aula / Espacio": aula.nomenclatura,
+                                    "Tipo de Espacio": (aula.espacio || "-").toString().toUpperCase(),
+                                    "Cupo": aula.cupo !== '' && aula.cupo !== undefined ? aula.cupo : "-",
+                                    "Sillas": aula.sillas !== '' && aula.sillas !== undefined ? aula.sillas : "-",
+                                    "Mesas": aula.mesas !== '' && aula.mesas !== undefined ? aula.mesas : "-",
+                                    "Sistema Operativo": aula.so || "-"
+                                });
+                            }
+                        });
+                    });
+                });
                 
-                let ws = XLSX.utils.json_to_sheet(data); 
                 let wb = XLSX.utils.book_new(); 
-                XLSX.utils.book_append_sheet(wb, ws, "Reporte Aulas"); 
-                XLSX.writeFile(wb, "Reporte_Aulas_CUGDL_2026B.xlsx");
+                let ws1 = XLSX.utils.json_to_sheet(dataAsignados); 
+                let ws2 = XLSX.utils.json_to_sheet(dataDisponibles);
+                XLSX.utils.book_append_sheet(wb, ws1, "Reporte Aulas"); 
+                XLSX.utils.book_append_sheet(wb, ws2, "Espacios Disponibles"); 
+                XLSX.writeFile(wb, "Reporte_Aulas_CUGDL_2027A.xlsx");
             };
 
             $scope.exportarExcelDescargas = function() {
@@ -3313,6 +3499,103 @@
                     });
             };
 
+            $scope.obtenerTiposAlertaInvolucrado = function() {
+                if (!$scope.tipoAlertasBD || !$scope.correoUsuario) return [];
+                let miCorreo = $scope.correoUsuario.toString().trim().toLowerCase();
+                let tipos = [];
+                $scope.tipoAlertasBD.forEach(t => {
+                    let destinatarios = (t.notificar_a || "").toString()
+                        .split(';')
+                        .map(c => c.trim().toLowerCase())
+                        .filter(c => c !== "");
+                    if (destinatarios.includes(miCorreo)) {
+                        tipos.push((t.tipo_alerta || "").toString().trim().toUpperCase());
+                    }
+                });
+                return tipos;
+            };
+
+            $scope.puedeDescargarAlertas = function() {
+                return $scope.obtenerTiposAlertaInvolucrado().length > 0;
+            };
+
+            $scope.exportarExcelAlertas = function() {
+                if (!$scope.puedeDescargarAlertas()) {
+                    alert("No cuentas con permisos en Tipo_Alertas (NOTIFICAR_A) para descargar este reporte.");
+                    return;
+                }
+
+                let miCorreo = ($scope.correoUsuario || "").toString().trim().toLowerCase();
+                let tiposPermitidos = $scope.obtenerTiposAlertaInvolucrado();
+
+                // Filtrar las alertas correspondientes a los tipos donde el usuario está involucrado (o dirigidas a su correo)
+                let alertasAutorizadas = ($scope.alertasBD || []).filter(a => {
+                    let tipoNorm = (a.tipo_alerta || "").toString().trim().toUpperCase();
+                    let notifNorm = (a.notificados || "").toString().trim().toLowerCase();
+                    return tiposPermitidos.includes(tipoNorm) || notifNorm === miCorreo;
+                });
+
+                if (alertasAutorizadas.length === 0) {
+                    alert("No hay alertas disponibles para exportar.");
+                    return;
+                }
+
+                // Hoja 1: Consolidado único por ID_ALERTA (ideal para compartir con Directivos sin duplicar por destinatario)
+                let mapaUnicas = {};
+                alertasAutorizadas.forEach(a => {
+                    let idKey = (a.id_alerta || a.consecutivo || "").toString().trim();
+                    if (!mapaUnicas[idKey]) {
+                        mapaUnicas[idKey] = {
+                            "ID Alerta": a.id_alerta || "-",
+                            "Tipo de Alerta": a.tipo_alerta || "-",
+                            "Detalle de Alerta": a.texto_alerta || "-",
+                            "Comentarios": a.comentarios_quien_genera || "-",
+                            "Fecha Alerta": a.fecha_alerta || "-",
+                            "Notificados": [],
+                            "Revisado (Todos)": "SI"
+                        };
+                    }
+                    let correo = (a.notificados || "").toString().trim();
+                    if (correo && !mapaUnicas[idKey]["Notificados"].includes(correo)) {
+                        mapaUnicas[idKey]["Notificados"].push(correo);
+                    }
+                    if ((a.revisado || "").toString().trim().toUpperCase() !== "SI") {
+                        mapaUnicas[idKey]["Revisado (Todos)"] = "PENDIENTE";
+                    }
+                });
+
+                let dataConsolidadas = Object.values(mapaUnicas).map(item => ({
+                    "ID Alerta": item["ID Alerta"],
+                    "Tipo de Alerta": item["Tipo de Alerta"],
+                    "Detalle de Alerta": item["Detalle de Alerta"],
+                    "Comentarios": item["Comentarios"],
+                    "Fecha Alerta": item["Fecha Alerta"],
+                    "Notificados": item["Notificados"].join("; "),
+                    "Estatus Revisión": item["Revisado (Todos)"]
+                }));
+
+                // Hoja 2: Registro completo tal cual está en la hoja Alertas
+                let dataDetalle = alertasAutorizadas.map(a => ({
+                    "Consecutivo": a.consecutivo,
+                    "ID Alerta": a.id_alerta || "-",
+                    "Tipo de Alerta": a.tipo_alerta || "-",
+                    "Detalle de Alerta": a.texto_alerta || "-",
+                    "Comentarios": a.comentarios_quien_genera || "-",
+                    "Fecha Alerta": a.fecha_alerta || "-",
+                    "Notificado": a.notificados || "-",
+                    "Revisado": a.revisado || "NO",
+                    "Fecha Revisado": a.fecha_revisado || "-",
+                    "Visibilidad": a.ocultar || "MOSTRAR"
+                }));
+
+                let wb = XLSX.utils.book_new();
+                let ws1 = XLSX.utils.json_to_sheet(dataConsolidadas);
+                let ws2 = XLSX.utils.json_to_sheet(dataDetalle);
+                XLSX.utils.book_append_sheet(wb, ws1, "Alertas Consolidadas");
+                XLSX.utils.book_append_sheet(wb, ws2, "Detalle por Destinatario");
+                XLSX.writeFile(wb, "Reporte_Alertas_CUGDL_2027A.xlsx");
+            };
+
             // ======================================================================
             // 12. MÓDULO DE ESTUDIANTES (CARGA BAJO DEMANDA)
             // ======================================================================
@@ -3344,6 +3627,297 @@
             $scope.getPaginasEst = function(arr) { if (!arr || arr.length === 0) return 1; return Math.ceil(arr.length / $scope.estudiantesPorPagina) || 1; };
             $scope.paginaAnteriorEst = function() { if ($scope.paginaEstudiantes > 1) $scope.paginaEstudiantes--; };
             $scope.paginaSiguienteEst = function(arr) { if ($scope.paginaEstudiantes < $scope.getPaginasEst(arr)) { $scope.paginaEstudiantes++; } };
+
+            // ======================================================================
+            // 13. ANALÍTICA DE ESPACIOS Y MAPA DE CALOR DINÁMICO (DÍAS × AULAS)
+            // ======================================================================
+            $scope.abrirAnaliticaAulas = function() {
+                $scope.tabAulas = 'analitica';
+                $scope.generarAnaliticaAulas();
+                $timeout($scope.dibujarMapaCalorAulas, 120);
+            };
+
+            $scope.generarAnaliticaAulas = function() {
+                let diasList = $scope.diasMatriz; // ['L', 'M', 'I', 'J', 'V', 'S']
+                let aulasCat = $scope.listaAulas || [];
+                let asigActivas = $scope.aulasAsignadasServer || [];
+
+                // Mapa rápido: nomenclatura -> tipo de espacio
+                let mapaTipoPorAula = {};
+                let tiposSet = new Set();
+                let modulosSet = new Set();
+
+                aulasCat.forEach(a => {
+                    let nom = (a.nomenclatura || "").toString().trim().toUpperCase();
+                    let esp = (a.espacio || "SIN ESPECIFICAR").toString().trim().toUpperCase();
+                    if (nom) {
+                        mapaTipoPorAula[nom] = esp;
+                        let mod = nom.split(' ')[0];
+                        if (mod) modulosSet.add(mod);
+                    }
+                    if (esp) tiposSet.add(esp);
+                });
+
+                // 1. Matriz por Tipo de Espacio y Días
+                let accTipo = {};
+                tiposSet.forEach(tp => {
+                    accTipo[tp] = { tipo: tp, dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+                });
+
+                // 2. Matriz por Horario y Días
+                let accHorario = {};
+                $scope.horariosMatriz.forEach(h => {
+                    accHorario[h] = { horario: h, dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+                });
+
+                let totTipo = { dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+                let totHorario = { dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+
+                asigActivas.forEach(aa => {
+                    let aulaNom = (aa.aula || "").toString().trim().toUpperCase();
+                    let tipoEsp = (aa.espacio || mapaTipoPorAula[aulaNom] || "SIN ESPECIFICAR").toString().trim().toUpperCase();
+                    let diasArr = (aa.dias || "").toString().toUpperCase().replace(/ /g, '').split(',').filter(d => diasList.includes(d));
+                    let horRaw = (aa.horario || "").toString().trim();
+
+                    if (!accTipo[tipoEsp]) {
+                        accTipo[tipoEsp] = { tipo: tipoEsp, dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+                        tiposSet.add(tipoEsp);
+                    }
+
+                    // Emparejar con bloque horario estándar (o clasificar en su horario exacto si es atípico)
+                    let horKey = $scope.horariosMatriz.find(hb => hb === horRaw);
+                    if (!horKey && horRaw.includes(' - ')) {
+                        let [iA, fA] = horRaw.split(' - ').map(h => $scope.horaAMinutosStr(h));
+                        horKey = $scope.horariosMatriz.find(hb => {
+                            let [iB, fB] = hb.split(' - ').map(h => $scope.horaAMinutosStr(h));
+                            return iA < fB && fA > iB;
+                        });
+                    }
+                    if (!horKey) {
+                        horKey = horRaw || "Otro horario";
+                        if (!accHorario[horKey]) {
+                            accHorario[horKey] = { horario: horKey, dias: { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0 }, total: 0 };
+                        }
+                    }
+
+                    diasArr.forEach(d => {
+                        accTipo[tipoEsp].dias[d]++;
+                        accTipo[tipoEsp].total++;
+                        totTipo.dias[d]++;
+                        totTipo.total++;
+
+                        accHorario[horKey].dias[d]++;
+                        accHorario[horKey].total++;
+                        totHorario.dias[d]++;
+                        totHorario.total++;
+                    });
+                });
+
+                $scope.analiticaAulas = {
+                    porTipoDia: Object.values(accTipo).sort((a, b) => a.tipo.localeCompare(b.tipo)),
+                    totalesPorTipo: totTipo,
+                    porHorarioDia: Object.values(accHorario),
+                    totalesPorHorario: totHorario,
+                    modulosUnicos: Array.from(modulosSet).sort(),
+                    tiposUnicos: Array.from(tiposSet).sort()
+                };
+
+                if ($scope.vistaPrincipal === 'aulas' && $scope.tabAulas === 'analitica') {
+                    $timeout($scope.dibujarMapaCalorAulas, 80);
+                }
+            };
+
+            $scope.dibujarMapaCalorAulas = function() {
+                let canvas = document.getElementById('canvasMapaCalorAulas');
+                if (!canvas) return;
+                let ctx = canvas.getContext('2d');
+
+                let diasList = $scope.diasMatriz;
+                let diasLabels = ['Lunes (L)', 'Martes (M)', 'Miércoles (I)', 'Jueves (J)', 'Viernes (V)', 'Sábado (S)'];
+                let asigActivas = $scope.aulasAsignadasServer || [];
+
+                // Filtrar catálogo de aulas según combos seleccionados
+                let aulasFiltradas = ($scope.listaAulas || []).filter(a => {
+                    let nom = (a.nomenclatura || "").toString().trim().toUpperCase();
+                    let esp = (a.espacio || "").toString().trim().toUpperCase();
+                    if ($scope.filtroMapaCalor.modulo && nom.split(' ')[0] !== $scope.filtroMapaCalor.modulo) return false;
+                    if ($scope.filtroMapaCalor.tipo && esp !== $scope.filtroMapaCalor.tipo) return false;
+                    return nom !== "";
+                }).sort((a, b) => (a.nomenclatura || "").toString().localeCompare((b.nomenclatura || "").toString()));
+
+                // Contar intensidad por (aula, día)
+                let conteo = {};
+                let maxVal = 7; // 7 bloques horarios estándar por día
+                asigActivas.forEach(aa => {
+                    let nom = (aa.aula || "").toString().trim().toUpperCase();
+                    let diasArr = (aa.dias || "").toString().toUpperCase().replace(/ /g, '').split(',').filter(d => diasList.includes(d));
+                    if (!conteo[nom]) conteo[nom] = { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0, total: 0 };
+                    diasArr.forEach(d => {
+                        conteo[nom][d]++;
+                        conteo[nom].total++;
+                        if (conteo[nom][d] > maxVal) maxVal = conteo[nom][d];
+                    });
+                });
+
+                // Dimensiones del lienzo
+                const leftMargin = 205;
+                const topMargin = 82;
+                const cellW = 92;
+                const totalColW = 78;
+                const cellH = 26;
+                const rightMargin = 24;
+                const bottomMargin = 48;
+
+                const numRows = Math.max(aulasFiltradas.length, 1);
+                const logicalW = leftMargin + (diasList.length * cellW) + totalColW + rightMargin;
+                const logicalH = topMargin + (numRows * cellH) + bottomMargin;
+
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = logicalW * dpr;
+                canvas.height = logicalH * dpr;
+                canvas.style.width = logicalW + "px";
+                canvas.style.height = logicalH + "px";
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                // Fondo blanco
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, logicalW, logicalH);
+
+                // Título principal
+                ctx.fillStyle = "#1e293b";
+                ctx.font = "bold 15px sans-serif";
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+                let subFiltro = ($scope.filtroMapaCalor.modulo ? " · Módulo " + $scope.filtroMapaCalor.modulo : "") + ($scope.filtroMapaCalor.tipo ? " · " + $scope.filtroMapaCalor.tipo : "");
+                ctx.fillText("Mapa de Calor de Ocupación por Aula y Día — Ciclo 2027A" + subFiltro, 18, 24);
+
+                // Leyenda de escala cromática
+                const escalaColores = [
+                    { v: 0, bg: "#f8fafc", txt: "#94a3b8", lbl: "0" },
+                    { v: 1, bg: "#dcfce7", txt: "#166534", lbl: "1" },
+                    { v: 2, bg: "#fef9c3", txt: "#854d0e", lbl: "2" },
+                    { v: 3, bg: "#fde68a", txt: "#92400e", lbl: "3" },
+                    { v: 4, bg: "#fdba74", txt: "#9a3412", lbl: "4" },
+                    { v: 5, bg: "#fb923c", txt: "#ffffff", lbl: "5" },
+                    { v: 6, bg: "#ef4444", txt: "#ffffff", lbl: "6" },
+                    { v: 7, bg: "#991b1b", txt: "#ffffff", lbl: "7+" }
+                ];
+
+                ctx.font = "bold 10px sans-serif";
+                ctx.fillStyle = "#475569";
+                ctx.fillText("Intensidad (bloques/día):", 18, 46);
+                escalaColores.forEach((sc, idx) => {
+                    let lx = 152 + (idx * 34);
+                    ctx.fillStyle = sc.bg;
+                    ctx.fillRect(lx, 38, 28, 16);
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.strokeRect(lx, 38, 28, 16);
+                    ctx.fillStyle = sc.txt;
+                    ctx.textAlign = "center";
+                    ctx.fillText(sc.lbl, lx + 14, 46);
+                });
+
+                // Encabezados de columnas
+                ctx.fillStyle = "#1e3a5f";
+                ctx.fillRect(16, topMargin - 24, logicalW - 16 - rightMargin, 24);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 11px sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText("AULA / ESPACIO (TIPO)", 24, topMargin - 12);
+
+                ctx.textAlign = "center";
+                diasLabels.forEach((dl, idx) => {
+                    ctx.fillText(dl, leftMargin + (idx * cellW) + (cellW / 2), topMargin - 12);
+                });
+                ctx.fillText("TOTAL", leftMargin + (diasList.length * cellW) + (totalColW / 2), topMargin - 12);
+
+                if (aulasFiltradas.length === 0) {
+                    ctx.fillStyle = "#64748b";
+                    ctx.font = "italic 12px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("No hay espacios que coincidan con el filtro seleccionado.", logicalW / 2, topMargin + 20);
+                    return;
+                }
+
+                const obtenerEstiloCelda = function(val) {
+                    if (val <= 0) return { bg: "#f8fafc", txt: "#cbd5e1" };
+                    if (val === 1) return { bg: "#dcfce7", txt: "#166534" };
+                    if (val === 2) return { bg: "#fef9c3", txt: "#854d0e" };
+                    if (val === 3) return { bg: "#fde68a", txt: "#92400e" };
+                    if (val === 4) return { bg: "#fdba74", txt: "#7c2d12" };
+                    if (val === 5) return { bg: "#fb923c", txt: "#ffffff" };
+                    if (val === 6) return { bg: "#ef4444", txt: "#ffffff" };
+                    return { bg: "#991b1b", txt: "#ffffff" };
+                };
+
+                // Dibujar filas (Aulas × Días)
+                aulasFiltradas.forEach((aula, rIdx) => {
+                    let nom = (aula.nomenclatura || "").toString().trim().toUpperCase();
+                    let esp = (aula.espacio || "-").toString().trim().toUpperCase();
+                    let y = topMargin + (rIdx * cellH);
+                    let dataAula = conteo[nom] || { L: 0, M: 0, I: 0, J: 0, V: 0, S: 0, total: 0 };
+
+                    // Etiqueta izquierda del espacio
+                    ctx.fillStyle = rIdx % 2 === 0 ? "#ffffff" : "#f8fafc";
+                    ctx.fillRect(16, y, leftMargin - 16, cellH);
+                    ctx.strokeStyle = "#e2e8f0";
+                    ctx.strokeRect(16, y, leftMargin - 16, cellH);
+
+                    ctx.fillStyle = "#0f172a";
+                    ctx.font = "bold 11px monospace";
+                    ctx.textAlign = "left";
+                    ctx.fillText(nom, 24, y + cellH / 2);
+
+                    ctx.fillStyle = "#64748b";
+                    ctx.font = "10px sans-serif";
+                    let espCorto = esp.length > 16 ? esp.substring(0, 16) + "…" : esp;
+                    ctx.fillText(espCorto, 82, y + cellH / 2);
+
+                    // Celdas de días
+                    diasList.forEach((d, cIdx) => {
+                        let x = leftMargin + (cIdx * cellW);
+                        let val = dataAula[d] || 0;
+                        let st = obtenerEstiloCelda(val);
+
+                        ctx.fillStyle = st.bg;
+                        ctx.fillRect(x, y, cellW, cellH);
+                        ctx.strokeStyle = "#e2e8f0";
+                        ctx.strokeRect(x, y, cellW, cellH);
+
+                        ctx.fillStyle = st.txt;
+                        ctx.font = val > 0 ? "bold 11px monospace" : "10px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText(val > 0 ? String(val) : "·", x + cellW / 2, y + cellH / 2);
+                    });
+
+                    // Columna Total por Aula
+                    let xTot = leftMargin + (diasList.length * cellW);
+                    ctx.fillStyle = "#f1f5f9";
+                    ctx.fillRect(xTot, y, totalColW, cellH);
+                    ctx.strokeStyle = "#cbd5e1";
+                    ctx.strokeRect(xTot, y, totalColW, cellH);
+
+                    ctx.fillStyle = dataAula.total > 0 ? "#1e293b" : "#94a3b8";
+                    ctx.font = "bold 11px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(String(dataAula.total), xTot + totalColW / 2, y + cellH / 2);
+                });
+
+                // Pie informativo
+                ctx.fillStyle = "#64748b";
+                ctx.font = "italic 10px sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText("CUGDL · Coordinación de Programas Académicos · Generado en tiempo real desde asignacion_aulas.", 18, logicalH - 18);
+            };
+
+            $scope.descargarMapaCalorPNG = function() {
+                let canvas = document.getElementById('canvasMapaCalorAulas');
+                if (!canvas) return;
+                let link = document.createElement('a');
+                link.download = 'Mapa_Calor_Espacios_CUGDL_2027A.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
 
         });
     </script>
